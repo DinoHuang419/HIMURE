@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日暮選物 | Minimalist Living</title>
+    <!-- 引入 Noto Sans TC 提供乾淨、現代的無襯線字體體驗 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           Design System (設計系統與變數)
+           ========================================================================== */
+        :root {
+            --color-bg-main: #F9F6F1;     /* 溫暖米色底色 */
+            --color-bg-card: #FFFFFF;     /* 純白卡片 */
+            --color-text-main: #333333;   /* 柔和炭黑 */
+            --color-text-muted: #888888;  /* 輔助灰文字 */
+            --color-border: #EAEAEA;      /* 邊線 */
+            --font-main: 'Noto Sans TC', sans-serif;
+            --spacing-section: 120px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-bg-main);
+            color: var(--color-text-main);
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { text-decoration: none; color: inherit; cursor: pointer; }
+        img { max-width: 100%; display: block; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .article-container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+
+        /* ==========================================================================
+           Header (導覽列)
+           ========================================================================== */
+        header {
+            position: fixed; top: 0; width: 100%; padding: 25px 0; z-index: 1000;
+            transition: all 0.4s ease; background-color: transparent;
+        }
+        header.scrolled, header.article-mode {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px); padding: 15px 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+        .header-inner { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.2rem; font-weight: 500; letter-spacing: 2px; color: #FFFFFF; transition: color 0.4s ease; }
+        header.scrolled .logo, header.article-mode .logo { color: var(--color-text-main); }
+
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a { font-size: 0.95rem; font-weight: 400; letter-spacing: 1px; color: rgba(255, 255, 255, 0.9); transition: color 0.3s ease; }
+        .nav-links a:hover { color: #FFFFFF; }
+        header.scrolled .nav-links a, header.article-mode .nav-links a { color: var(--color-text-main); }
+        header.scrolled .nav-links a:hover, header.article-mode .nav-links a:hover { color: var(--color-text-muted); }
+
+        /* ==========================================================================
+           Hero Section (主視覺區)
+           ========================================================================== */
+        .hero {
+            height: 100vh; min-height: 600px;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.35)), url('https://images.unsplash.com/photo-1493809842364-78817add7ffb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover; background-position: center;
+            display: flex; align-items: center; justify-content: center; text-align: center; color: #FFFFFF;
+        }
+        .hero-content h1 { font-size: 3.2rem; font-weight: 400; letter-spacing: 6px; margin-bottom: 24px; }
+        .hero-content p { font-size: 1.1rem; font-weight: 300; letter-spacing: 2px; max-width: 600px; margin: 0 auto; opacity: 0.95; line-height: 2; }
+
+        .section-header { text-align: center; margin-bottom: 70px; }
+        .section-header span { display: block; font-size: 0.8rem; color: var(--color-text-muted); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 12px; }
+        .section-header h2 { font-size: 2rem; font-weight: 400; letter-spacing: 2px; }
+
+        /* ==========================================================================
+           選物專區 (Card Grid)
+           ========================================================================== */
+        .collections { padding: var(--spacing-section) 0; }
+        .collection-category { margin-bottom: 120px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+        
+        .card { background-color: var(--color-bg-card); transition: transform 0.4s ease, box-shadow 0.4s ease; display: flex; flex-direction: column; height: 100%; }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.04); }
+        .card-img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background-color: var(--color-border); }
+        .card-body { padding: 35px 24px; text-align: center; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; }
+        .card-title { font-size: 1.15rem; font-weight: 400; margin-bottom: 10px; }
+        .card-price { font-size: 1rem; color: var(--color-text-muted); letter-spacing: 1px; margin-bottom: 24px; }
+
+        .btn-outline {
+            display: inline-block; padding: 12px 30px; border: 1px solid var(--color-text-main);
+            background: transparent; color: var(--color-text-main); font-size: 0.9rem; letter-spacing: 2px;
+            transition: all 0.3s ease; cursor: pointer; text-align: center; width: 100%;
+        }
+        .btn-outline:hover { background-color: var(--color-text-main); color: var(--color-bg-card); }
+
+        /* ==========================================================================
+           生活提案區塊與獨立文章
+           ========================================================================== */
+        .editorial { padding: 0 0 var(--spacing-section) 0; }
+        .article-card { display: flex; background-color: var(--color-bg-card); margin-bottom: 50px; align-items: center; transition: transform 0.4s ease; }
+        .article-card:hover { transform: translateY(-5px); }
+        .article-img { flex: 1.2; aspect-ratio: 16 / 10; object-fit: cover; }
+        .article-content { flex: 1; padding: 60px 80px; }
+        .article-tag { font-size: 0.8rem; color: var(--color-text-muted); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 20px; display: block; }
+        .article-title { font-size: 1.8rem; font-weight: 400; margin-bottom: 24px; line-height: 1.5; }
+        .article-desc { color: var(--color-text-muted); margin-bottom: 35px; font-weight: 300; line-height: 1.9; }
+        .article-link { font-size: 0.95rem; color: var(--color-text-main); border-bottom: 1px solid var(--color-text-main); padding-bottom: 6px; letter-spacing: 2px; transition: opacity 0.3s ease; }
+        .article-link:hover { opacity: 0.5; }
+
+        #article-view { display: none; padding-top: 100px; padding-bottom: 100px; background-color: var(--color-bg-card); }
+        .article-page-header { text-align: center; margin-bottom: 50px; }
+        .article-page-title { font-size: 2.5rem; font-weight: 400; letter-spacing: 2px; margin-bottom: 20px; line-height: 1.4; }
+        .article-page-meta { font-size: 0.9rem; color: var(--color-text-muted); letter-spacing: 2px; }
+        .article-hero-img { width: 100%; height: 50vh; min-height: 400px; object-fit: cover; margin-bottom: 60px; }
+        .article-body-text { font-size: 1.1rem; line-height: 2.2; color: #444; font-weight: 300; margin-bottom: 40px; }
+        .article-body-text h3 { font-size: 1.5rem; font-weight: 400; color: var(--color-text-main); margin: 50px 0 20px; letter-spacing: 1px; }
+        .article-body-text p { margin-bottom: 24px; }
+        
+        /* 文章底部提及商品區塊 */
+        .mentioned-products-section { margin-top: 80px; padding-top: 50px; border-top: 1px solid var(--color-border); }
+        .mentioned-products-section h3 { font-size: 1.4rem; font-weight: 500; margin-bottom: 30px; text-align: center; letter-spacing: 2px; }
+        
+        .article-product-box { display: flex; align-items: center; border: 1px solid var(--color-border); padding: 20px; margin-bottom: 20px; background-color: var(--color-bg-main); transition: transform 0.3s ease; }
+        .article-product-box:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.03); }
+        .article-product-img { width: 100px; height: 100px; object-fit: cover; margin-right: 30px; background-color: var(--color-border); }
+        .article-product-info { flex-grow: 1; }
+        .article-product-name { font-size: 1.1rem; font-weight: 500; margin-bottom: 5px; color: var(--color-text-main); }
+        .article-product-price { font-size: 0.95rem; color: var(--color-text-muted); margin-bottom: 15px; }
+        
+        .back-btn { display: inline-flex; align-items: center; margin-bottom: 40px; font-size: 0.95rem; color: var(--color-text-muted); transition: color 0.3s; }
+        .back-btn:hover { color: var(--color-text-main); }
+        .back-btn::before { content: '←'; margin-right: 8px; font-size: 1.2rem; }
+
+        /* ==========================================================================
+           商品詳細介紹 Modal (彈出視窗) UI 設計
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px);
+            z-index: 2000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .modal-content {
+            background-color: var(--color-bg-card); width: 90%; max-width: 900px;
+            display: flex; position: relative; transform: translateY(30px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        
+        .modal-close {
+            position: absolute; top: 20px; right: 25px; font-size: 2rem; font-weight: 300;
+            color: var(--color-text-muted); cursor: pointer; line-height: 1; z-index: 10;
+        }
+        .modal-close:hover { color: var(--color-text-main); }
+        
+        .modal-image { width: 50%; aspect-ratio: 4/5; object-fit: cover; background-color: var(--color-border); }
+        .modal-body { width: 50%; padding: 60px 50px; display: flex; flex-direction: column; justify-content: center; }
+        
+        .modal-title { font-size: 1.8rem; font-weight: 400; margin-bottom: 15px; line-height: 1.4; }
+        .modal-price { font-size: 1.2rem; color: var(--color-text-muted); margin-bottom: 30px; letter-spacing: 1px; }
+        .modal-desc { font-size: 1rem; color: #555; line-height: 2; margin-bottom: 40px; font-weight: 300; }
+        
+        .btn-buy {
+            display: inline-block; padding: 15px 0; background-color: var(--color-text-main);
+            color: var(--color-bg-card); text-align: center; letter-spacing: 2px;
+            transition: opacity 0.3s ease; text-decoration: none; font-size: 0.95rem;
+        }
+        .btn-buy:hover { opacity: 0.8; }
+
+        /* ==========================================================================
+           浮動返回頂部按鈕
+           ========================================================================== */
+        .back-to-top {
+            position: fixed; bottom: 40px; right: 40px; width: 50px; height: 50px;
+            background-color: var(--color-text-main); color: var(--color-bg-card);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; cursor: pointer; z-index: 999;
+            opacity: 0; pointer-events: none; transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        .back-to-top.visible { opacity: 1; pointer-events: auto; }
+        .back-to-top:hover { transform: translateY(-5px); box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+
+        /* Footer */
+        footer { background-color: #FFFFFF; padding: 100px 0 50px; text-align: center; border-top: 1px solid var(--color-border); }
+        .footer-brand { font-size: 1.4rem; font-weight: 500; letter-spacing: 4px; margin-bottom: 24px; }
+        .footer-desc { max-width: 450px; margin: 0 auto 50px; color: var(--color-text-muted); font-size: 0.95rem; }
+        .copyright { font-size: 0.85rem; color: #BBBBBB; letter-spacing: 1px; }
+
+        /* RWD */
+        @media (max-width: 992px) { 
+            .article-card { flex-direction: column; } .article-content { padding: 50px 40px; } 
+            .modal-content { flex-direction: column; }
+            .modal-image { width: 100%; aspect-ratio: 16/10; }
+            .modal-body { width: 100%; padding: 40px 30px; }
+        }
+        @media (max-width: 768px) { 
+            .hero-content h1 { font-size: 2.2rem; } .nav-links { display: none; } :root { --spacing-section: 80px; } 
+            .article-page-title { font-size: 2rem; } .article-product-box { flex-direction: column; text-align: center; } 
+            .article-product-img { margin: 0 auto 20px; } 
+            .back-to-top { bottom: 20px; right: 20px; width: 45px; height: 45px; }
+        }
+    </style>
+</head>
+<body id="top">
+
+    <header id="main-header">
+        <div class="container header-inner">
+            <a onclick="scrollToTop()" class="logo">日暮選物 | HIMURE</a>
+            <nav class="nav-links">
+                <a onclick="navTo('home-goods')">家居佈置</a>
+                <a onclick="navTo('travel-gear')">旅行用品</a>
+                <a onclick="navTo('journal')">生活提案</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="home-view">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>精選家居與旅行好物</h1>
+                <p>在繁雜的世界裡，為你梳理出純粹的模樣。<br>定義屬於你的理想生活質感。</p>
+            </div>
+        </section>
+
+        <section class="collections container">
+            
+            <!-- ================= 家居佈置 ================= -->
+            <div class="collection-category" id="home-goods">
+                <div class="section-header"><span>Home Goods</span><h2>家居佈置</h2></div>
+                <div class="grid">
+                    <!-- 商品 1 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Linen+Cushion';" alt="晨露 | 水洗亞麻軟抱枕" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">晨露 | 水洗亞麻軟抱枕</h3><p class="card-price">NT$ 590</p>
+                            <button class="btn-outline" 
+                                data-title="晨露 | 水洗亞麻軟抱枕" data-price="NT$ 590" 
+                                data-img="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Linen+Cushion"
+                                data-desc="採用 100% 天然純亞麻材質，經過水洗工藝處理，讓布料呈現自然的微皺紋理。觸感柔軟親膚，透氣性極佳。中性的大地色系能完美融入各種木質調或極簡風格的空間，為沙發或床鋪增添一份慵懶的質感。" 
+                                data-link="https://shopee.tw/search?keyword=亞麻抱枕" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                    <!-- 商品 2 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Ceramic+Mug';" alt="暮光 | 職人手捏陶製杯" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">暮光 | 職人手捏陶製杯</h3><p class="card-price">NT$ 850</p>
+                            <button class="btn-outline" 
+                                data-title="暮光 | 職人手捏陶製杯" data-price="NT$ 850" 
+                                data-img="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Ceramic+Mug"
+                                data-desc="由經驗豐富的陶藝職人手工捏製，每一只馬克杯都擁有獨一無二的溫潤釉色與不規則紋理。厚實的杯壁能有效保溫，符合人體工學的握把設計，讓你在每一個早晨的咖啡時光，都能感受到手作器物的溫度。" 
+                                data-link="https://shopee.tw/search?keyword=手作陶瓷馬克杯" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                    <!-- 商品 3 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1603006905003-be475563bc59?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Scented+Candle';" alt="靜謐 | 雪松木質香氛蠟燭" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">靜謐 | 雪松木質香氛蠟燭</h3><p class="card-price">NT$ 450</p>
+                            <button class="btn-outline" 
+                                data-title="靜謐 | 雪松木質香氛蠟燭" data-price="NT$ 450" 
+                                data-img="https://images.unsplash.com/photo-1603006905003-be475563bc59?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Scented+Candle"
+                                data-desc="嚴選 100% 天然環保大豆蠟，燃燒時不產生黑煙。調和雪松、檀香與微量柑橘的木質調精油，香氣沉穩而不刺鼻。適合在睡前閱讀或泡澡時點燃，為一天畫下放鬆寧靜的句點。" 
+                                data-link="https://shopee.tw/search?keyword=大豆香氛蠟燭" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                    <!-- 商品 4 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1581783342308-f792dbdd27c5?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Glass+Vase';" alt="透印 | 極簡水培玻璃瓶" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">透印 | 極簡水培玻璃瓶</h3><p class="card-price">NT$ 280</p>
+                            <button class="btn-outline" 
+                                data-title="透印 | 極簡水培玻璃瓶" data-price="NT$ 280" 
+                                data-img="https://images.unsplash.com/photo-1581783342308-f792dbdd27c5?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Glass+Vase"
+                                data-desc="去除所有繁複的裝飾，以純粹的幾何圓柱體呈現玻璃的透亮質地。無論是隨意插入一兩枝尤加利葉，或是種植室內水培植物，都能立刻為桌面或窗台帶來清新通透的綠意生機。" 
+                                data-link="https://shopee.tw/search?keyword=透明水培花瓶" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                    <!-- 商品 5 -->
+                    <div class="card">
+                        <img src="Gemini_Generated_Image_fx8jdwfx8jdwfx8j.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Bath+Towel';" alt="雲朵 | 無染純棉厚浴巾" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">雲朵 | 無染純棉厚浴巾</h3><p class="card-price">NT$ 350</p>
+                            <button class="btn-outline" 
+                                data-title="雲朵 | 無染純棉厚浴巾" data-price="NT$ 350" 
+                                data-img="Gemini_Generated_Image_fx8jdwfx8jdwfx8j.jpg" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Bath+Towel"
+                                data-desc="選用長絨棉紗線編織而成，擁有極佳的吸水性與快乾特性。無螢光劑、無漂白處理的自然素色，不僅對敏感肌膚非常友善，掛在浴室毛巾架上也能成為提升空間質感的軟裝配件。" 
+                                data-link="https://shopee.tw/search?keyword=純棉浴巾" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                    <!-- 商品 6 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1596200236476-eb3463f61b0c?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Wooden+Tray';" alt="沉木 | 黑胡桃實木托盤" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">沉木 | 黑胡桃實木托盤</h3><p class="card-price">NT$ 480</p>
+                            <button class="btn-outline" 
+                                data-title="沉木 | 黑胡桃實木托盤" data-price="NT$ 480" 
+                                data-img="https://images.unsplash.com/photo-1596200236476-eb3463f61b0c?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Wooden+Tray"
+                                data-desc="採用整塊天然黑胡桃木打磨而成，保留了木頭原始的深邃紋理與香氣。非常適合放在玄關用來收納鑰匙、手錶，或是放在茶几上作為香氛蠟燭與飾品的質感展示台。" 
+                                data-link="https://shopee.tw/search?keyword=實木收納托盤" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= 旅行用品 ================= -->
+            <div class="collection-category" id="travel-gear">
+                <div class="section-header"><span>Travel Gear</span><h2>旅行用品</h2></div>
+                <div class="grid">
+                    <!-- 商品 1 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Packing+Cubes';" alt="方寸 | 旅行壓縮收納袋" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">方寸 | 旅行壓縮收納袋</h3><p class="card-price">NT$ 550</p>
+                            <button class="btn-outline" 
+                                data-title="方寸 | 旅行壓縮收納袋" data-price="NT$ 550" 
+                                data-img="https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Packing+Cubes"
+                                data-desc="雙層拉鍊設計，物理壓縮原理能有效縮減衣物體積達 50%。採用抗撕裂輕量防潑水尼龍材質，將貼身衣物與外出服完美分隔，是實現減法打包、釋放背包空間的絕對主力。" 
+                                data-link="https://shopee.tw/search?keyword=旅行壓縮收納袋" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                    <!-- 商品 2 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Travel+Bottles';" alt="隨行 | 環保矽膠分裝組" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">隨行 | 環保矽膠分裝組</h3><p class="card-price">NT$ 420</p>
+                            <button class="btn-outline" 
+                                data-title="隨行 | 環保矽膠分裝組" data-price="NT$ 420" 
+                                data-img="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Travel+Bottles"
+                                data-desc="減法打包的最佳幫手。採用食品級無毒矽膠材質，柔軟易擠壓，瓶口設有十字防漏閥，確保放在行李箱內高壓環境也不會溢出。寬口徑設計讓分裝洗髮精、沐浴乳時更加輕鬆不沾手。" 
+                                data-link="https://shopee.tw/search?keyword=矽膠旅行分裝瓶" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                    <!-- 商品 3 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1553531384-cc64ac80f931?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Passport+Cover';" alt="閱歷 | 頭層牛皮護照夾" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">閱歷 | 頭層牛皮護照夾</h3><p class="card-price">NT$ 490</p>
+                            <button class="btn-outline" 
+                                data-title="閱歷 | 頭層牛皮護照夾" data-price="NT$ 490" 
+                                data-img="https://images.unsplash.com/photo-1553531384-cc64ac80f931?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Passport+Cover"
+                                data-desc="使用頭層牛皮製作，皮面會隨著使用時間產生專屬於你的色澤變化，紀錄每一次出走的痕跡。內層設有多個卡槽與機票夾層，內建 RFID 防盜刷夾層，保護你的個人資訊安全。" 
+                                data-link="https://shopee.tw/search?keyword=真皮護照套" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                    <!-- 商品 4 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Thermos+Bottle';" alt="溫存 | 霧面輕量保溫瓶" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">溫存 | 霧面輕量保溫瓶</h3><p class="card-price">NT$ 780</p>
+                            <button class="btn-outline" 
+                                data-title="溫存 | 霧面輕量保溫瓶" data-price="NT$ 780" 
+                                data-img="https://images.unsplash.com/photo-1602143407151-7111542de6e8?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Thermos+Bottle"
+                                data-desc="出國旅行必備。採用 304 醫療級不鏽鋼，雙層真空結構提供長達 12 小時的保溫/保冷效果。瓶身經過特殊霧面烤漆處理，不易留下指紋且防滑，極致輕量的設計讓你放在隨身包包裡毫無負擔。" 
+                                data-link="https://shopee.tw/search?keyword=極簡保溫瓶" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                    <!-- 商品 5 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Eye+Mask';" alt="夜航 | 100% 桑蠶絲眼罩" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">夜航 | 100% 桑蠶絲眼罩</h3><p class="card-price">NT$ 250</p>
+                            <button class="btn-outline" 
+                                data-title="夜航 | 100% 桑蠶絲眼罩" data-price="NT$ 250" 
+                                data-img="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Eye+Mask"
+                                data-desc="長途飛行或認床時的救星。內層接觸面使用 100% 桑蠶絲質地，對眼周肌膚極度溫和不摩擦。3D 立體剪裁完美貼合鼻樑輪廓，達到 100% 物理遮光效果，讓你隨時隨地進入深度睡眠。" 
+                                data-link="https://shopee.tw/search?keyword=真絲睡眠眼罩" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                    <!-- 商品 6 -->
+                    <div class="card">
+                        <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=600&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/600x750/EAEAEA/888888?text=Travel+Bag';" alt="遠行 | 重磅防潑水旅行袋" class="card-img">
+                        <div class="card-body">
+                            <h3 class="card-title">遠行 | 重磅防潑水旅行袋</h3><p class="card-price">NT$ 880</p>
+                            <button class="btn-outline" 
+                                data-title="遠行 | 重磅防潑水旅行袋" data-price="NT$ 880" 
+                                data-img="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=800&auto=format&fit=crop" 
+                                data-fallback="https://placehold.co/600x750/EAEAEA/888888?text=Travel+Bag"
+                                data-desc="三天兩夜小旅行的最佳選擇。採用重磅加厚帆布，耐磨且具有防潑水塗層。大開口設計方便拿取衣物，背部附有可套入行李箱拉桿的專屬插帶設計，讓移動過程更加俐落從容。" 
+                                data-link="https://shopee.tw/search?keyword=旅行手提袋" 
+                                onclick="openProductModal(this)">查看詳情</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 生活提案 (文章列表) ================= -->
+        <section class="editorial container" id="journal">
+            <div class="section-header"><span>Journal</span><h2>生活提案</h2></div>
+            <div class="article-card">
+                <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1000&auto=format&fit=crop" alt="臥室佈置" class="article-img">
+                <div class="article-content">
+                    <span class="article-tag">Home Style</span>
+                    <h3 class="article-title">打造無印風臥室的 5 個必備單品</h3>
+                    <p class="article-desc">捨棄繁雜的裝飾，利用原木色調與純棉質地，從寢具選擇到光線配置，一步步為自己建構一個能讓身心徹底放鬆的靜謐空間。</p>
+                    <a onclick="openArticle('article-1')" class="article-link">閱讀全文</a>
+                </div>
+            </div>
+            <div class="article-card">
+                <img src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?q=80&w=1000&auto=format&fit=crop" alt="旅行打包技巧" class="article-img">
+                <div class="article-content">
+                    <span class="article-tag">Travel Guide</span>
+                    <h3 class="article-title">三天兩夜輕旅行：如何實現「減法打包」？</h3>
+                    <p class="article-desc">旅行的意義在於體驗，而非負重。教你如何利用膠囊衣櫥的概念與多功能收納小組件，讓行李箱空出一半，裝載更多回憶。</p>
+                    <a onclick="openArticle('article-2')" class="article-link">閱讀全文</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= 獨立文章內頁 ================= -->
+    <main id="article-view">
+        
+        <!-- 文章一：打造無印風臥室 -->
+        <article id="article-1" class="article-detail" style="display: none;">
+            <div class="article-container">
+                <a onclick="closeArticle()" class="back-btn">返回列表</a>
+                <div class="article-page-header">
+                    <span class="article-tag">Home Style</span>
+                    <h1 class="article-page-title">打造無印風臥室的 5 個必備單品</h1>
+                    <p class="article-page-meta">Published on Nov 15, 2024</p>
+                </div>
+            </div>
+            <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1920&auto=format&fit=crop" alt="無印風臥室" class="article-hero-img">
+            
+            <div class="article-container article-body-text">
+                <p>在快節奏的現代生活中，臥室是我們卸下疲憊的最後防線。一個能夠讓人徹底放鬆的空間，往往不需要過多華麗的裝飾，而是仰賴材質的觸感、光線的溫度，以及氣味的安撫。</p>
+                
+                <h3>1. 觸覺的撫慰：水洗亞麻寢具</h3>
+                <p>要營造無印良品般的日系氛圍，首要條件就是大面積色塊的統一。建議選擇大地色系或低彩度的米灰色。其中，水洗亞麻材質的抱枕或床單，不僅擁有天然微皺的慵懶紋理，其優異的透氣性更能在睡眠時給予肌膚最輕柔的包覆。</p>
+
+                <h3>2. 視覺的收斂：原木收納托盤</h3>
+                <p>床頭櫃往往是臥室中最容易顯得凌亂的角落。手錶、戒指、護唇膏或是睡前閱讀的書籍，若散落一地會破壞空間的和諧。此時，一個色澤溫潤的黑胡桃實木托盤就能發揮極大作用。它不僅能劃定出專屬的收納區域，木質本身的紋理也為空間注入了自然的氣息。</p>
+
+                <h3>3. 嗅覺的安定：木質調香氛蠟燭</h3>
+                <p>光線與氣味是改變空間氛圍最快的捷徑。在睡前半小時，關掉刺眼的主燈，點燃一顆散發著雪松與檀香氣息的大豆蠟燭。看著微弱的燭光搖曳，伴隨著沉穩的木質香氣，能有效舒緩一整天緊繃的神經，為入睡做好完美的準備。</p>
+
+                <p>透過這些微小細節的堆疊，你的臥室將不再只是睡覺的地方，而是一個充滿療癒力量的私密庇護所。</p>
+
+                <!-- 文章底部：提及商品清單 -->
+                <div class="mentioned-products-section">
+                    <h3>本篇提及的選物提案</h3>
+                    
+                    <div class="article-product-box">
+                        <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=200&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/200x200/EAEAEA/888888?text=Linen+Cushion';" alt="晨露 | 水洗亞麻軟抱枕" class="article-product-img">
+                        <div class="article-product-info">
+                            <h4 class="article-product-name">晨露 | 水洗亞麻軟抱枕</h4><p class="article-product-price">NT$ 590</p>
+                            <a href="https://shopee.tw/search?keyword=亞麻抱枕" target="_blank" rel="noopener noreferrer" class="btn-outline" style="width: auto; padding: 8px 24px;">查看商品</a>
+                        </div>
+                    </div>
+
+                    <div class="article-product-box">
+                        <img src="https://images.unsplash.com/photo-1596200236476-eb3463f61b0c?q=80&w=200&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/200x200/EAEAEA/888888?text=Wooden+Tray';" alt="沉木 | 黑胡桃實木托盤" class="article-product-img">
+                        <div class="article-product-info">
+                            <h4 class="article-product-name">沉木 | 黑胡桃實木托盤</h4><p class="article-product-price">NT$ 480</p>
+                            <a href="https://shopee.tw/search?keyword=實木收納托盤" target="_blank" rel="noopener noreferrer" class="btn-outline" style="width: auto; padding: 8px 24px;">查看商品</a>
+                        </div>
+                    </div>
+
+                    <div class="article-product-box">
+                        <img src="https://images.unsplash.com/photo-1603006905003-be475563bc59?q=80&w=200&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/200x200/EAEAEA/888888?text=Scented+Candle';" alt="靜謐 | 雪松木質香氛蠟燭" class="article-product-img">
+                        <div class="article-product-info">
+                            <h4 class="article-product-name">靜謐 | 雪松木質香氛蠟燭</h4><p class="article-product-price">NT$ 450</p>
+                            <a href="https://shopee.tw/search?keyword=大豆香氛蠟燭" target="_blank" rel="noopener noreferrer" class="btn-outline" style="width: auto; padding: 8px 24px;">查看商品</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- 文章二：三天兩夜輕旅行 -->
+        <article id="article-2" class="article-detail" style="display: none;">
+            <div class="article-container">
+                <a onclick="closeArticle()" class="back-btn">返回列表</a>
+                <div class="article-page-header">
+                    <span class="article-tag">Travel Guide</span>
+                    <h1 class="article-page-title">三天兩夜輕旅行：如何實現「減法打包」？</h1>
+                    <p class="article-page-meta">Published on Dec 02, 2024</p>
+                </div>
+            </div>
+            <img src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?q=80&w=1920&auto=format&fit=crop" alt="減法打包" class="article-hero-img">
+            
+            <div class="article-container article-body-text">
+                <p>旅行的意義在於「體驗」未知的風景，而非在異地進行「負重訓練」。許多人在出發前總會陷入「這個可能會用到」的焦慮，導致行李箱塞滿了毫無用武之地的物品。學會「減法打包」，是提升旅行品質的第一步。</p>
+
+                <h3>1. 衣物空間壓縮術</h3>
+                <p>衣物永遠是佔據行李空間的最大元兇。對於三天兩夜的行程，我們只需要遵循「膠囊衣櫥」的法則：帶上一件好搭配的外套，兩件能互相替換的上衣即可。更重要的是，善用「壓縮收納袋」。將衣物捲起放入壓縮袋，透過物理拉鍊擠出多餘空氣，瞬間就能為你的旅行袋騰出一半以上的空間。</p>
+
+                <h3>2. 捨棄沉重的瓶瓶罐罐</h3>
+                <p>飯店雖然有提供備品，但有時我們依然依賴自己習慣的沐浴乳或保養品。不要把整瓶家用尺寸帶出門！利用環保柔軟的矽膠分裝瓶，精準計算出三天的用量。矽膠材質不僅不怕擠壓破裂，十字防漏設計也能確保行李箱內乾乾淨淨。</p>
+
+                <h3>3. 自備輕量水源，隨時補充能量</h3>
+                <p>在景點間移動時，隨時補充水分非常重要。與其不斷購買一次性塑膠瓶裝水，不如自帶一個輕量化的不鏽鋼保溫瓶。無論是想在清晨裝一杯熱咖啡，或是下午裝滿冰涼的水，雙層真空的保溫效果都能在旅途中帶給你極大的幸福感。</p>
+
+                <p>試著在下次旅行前列出一張極簡清單，你會發現，當行囊變得輕盈，步伐也會跟著輕快起來。</p>
+
+                <!-- 文章底部：提及商品清單 -->
+                <div class="mentioned-products-section">
+                    <h3>本篇提及的旅行裝備</h3>
+                    
+                    <div class="article-product-box">
+                        <img src="https://images.unsplash.com/photo-1544816155-12df9643f363?q=80&w=200&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/200x200/EAEAEA/888888?text=Packing+Cubes';" alt="方寸 | 旅行壓縮收納袋" class="article-product-img">
+                        <div class="article-product-info">
+                            <h4 class="article-product-name">方寸 | 旅行壓縮收納袋</h4><p class="article-product-price">NT$ 550</p>
+                            <a href="https://shopee.tw/search?keyword=旅行壓縮收納袋" target="_blank" rel="noopener noreferrer" class="btn-outline" style="width: auto; padding: 8px 24px;">查看商品</a>
+                        </div>
+                    </div>
+
+                    <div class="article-product-box">
+                        <img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=200&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/200x200/EAEAEA/888888?text=Travel+Bottles';" alt="隨行 | 環保矽膠分裝組" class="article-product-img">
+                        <div class="article-product-info">
+                            <h4 class="article-product-name">隨行 | 環保矽膠分裝組</h4><p class="article-product-price">NT$ 420</p>
+                            <a href="https://shopee.tw/search?keyword=矽膠旅行分裝瓶" target="_blank" rel="noopener noreferrer" class="btn-outline" style="width: auto; padding: 8px 24px;">查看商品</a>
+                        </div>
+                    </div>
+
+                    <div class="article-product-box">
+                        <img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?q=80&w=200&auto=format&fit=crop" onerror="this.onerror=null;this.src='https://placehold.co/200x200/EAEAEA/888888?text=Thermos+Bottle';" alt="溫存 | 霧面輕量保溫瓶" class="article-product-img">
+                        <div class="article-product-info">
+                            <h4 class="article-product-name">溫存 | 霧面輕量保溫瓶</h4><p class="article-product-price">NT$ 780</p>
+                            <a href="https://shopee.tw/search?keyword=極簡保溫瓶" target="_blank" rel="noopener noreferrer" class="btn-outline" style="width: auto; padding: 8px 24px;">查看商品</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <!-- ================= 浮動返回頂部按鈕 ================= -->
+    <div id="back-to-top" class="back-to-top" onclick="scrollToTop()">
+        ↑
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-brand">日暮選物 | HIMURE</div>
+            <p class="footer-desc">我們相信，好的物品不僅是工具，更是生活美學的延伸。為你嚴選兼具實用與質感的家居與旅行物件。</p>
+            <p class="copyright">&copy; 2024 日暮選物 Minimalist Living. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- ==========================================================================
+         全域商品介紹彈出視窗 (Modal) HTML
+         ========================================================================== -->
+    <div id="product-modal" class="modal-overlay" onclick="closeProductModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-close" onclick="closeProductModal(event)">&times;</div>
+            <img id="modal-img" src="" alt="商品圖片" class="modal-image">
+            <div class="modal-body">
+                <h2 id="modal-title" class="modal-title">商品名稱</h2>
+                <p id="modal-price" class="modal-price">NT$ 0</p>
+                <p id="modal-desc" class="modal-desc">商品詳細介紹文案...</p>
+                <a id="modal-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-buy">前往商城購買</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 互動邏輯腳本 -->
+    <script>
+        const header = document.getElementById('main-header');
+        const homeView = document.getElementById('home-view');
+        const articleView = document.getElementById('article-view');
+        const articles = document.querySelectorAll('.article-detail');
+        const backToTopBtn = document.getElementById('back-to-top');
+
+        // 導覽列與返回頂部按鈕的滾動監聽
+        window.addEventListener('scroll', () => {
+            // 導覽列變色
+            if (window.scrollY > 50) { header.classList.add('scrolled'); } 
+            else { header.classList.remove('scrolled'); }
+            
+            // 返回頂部按鈕顯示邏輯
+            if (window.scrollY > 400) { backToTopBtn.classList.add('visible'); } 
+            else { backToTopBtn.classList.remove('visible'); }
+        });
+
+        // ==========================================
+        // 畫面滾動控制
+        // ==========================================
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navTo(targetId) {
+            if (homeView.style.display === 'none') {
+                closeArticle();
+                setTimeout(() => { executeScroll(targetId); }, 10);
+            } else { executeScroll(targetId); }
+        }
+
+        function executeScroll(targetId) {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                const headerOffset = 80;
+                const offsetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+                window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+            }
+        }
+
+        // ==========================================
+        // 商品介紹彈出視窗 (Modal)
+        // ==========================================
+        function openProductModal(buttonElement) {
+            const title = buttonElement.getAttribute('data-title');
+            const price = buttonElement.getAttribute('data-price');
+            const imgSrc = buttonElement.getAttribute('data-img');
+            const fallbackSrc = buttonElement.getAttribute('data-fallback');
+            const desc = buttonElement.getAttribute('data-desc');
+            const link = buttonElement.getAttribute('data-link');
+
+            const modalImg = document.getElementById('modal-img');
+            
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-price').innerText = price;
+            
+            // 加入 Modal 圖片防破圖機制
+            modalImg.onerror = function() {
+                this.onerror = null;
+                this.src = fallbackSrc;
+            };
+            modalImg.src = imgSrc;
+            
+            document.getElementById('modal-desc').innerText = desc;
+            document.getElementById('modal-link').href = link;
+
+            document.getElementById('product-modal').classList.add('active');
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        function closeProductModal(event) {
+            if (event) event.preventDefault();
+            document.getElementById('product-modal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // ==========================================
+        // 視圖切換 (文章與首頁切換)
+        // ==========================================
+        function openArticle(articleId) {
+            homeView.style.display = 'none';
+            articleView.style.display = 'block';
+            articles.forEach(art => art.style.display = 'none');
+            document.getElementById(articleId).style.display = 'block';
+            header.classList.add('article-mode');
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+
+        function closeArticle() {
+            articleView.style.display = 'none';
+            homeView.style.display = 'block';
+            header.classList.remove('article-mode');
+            const journalSection = document.getElementById('journal');
+            const offsetPosition = journalSection.getBoundingClientRect().top + window.pageYOffset - 80;
+            window.scrollTo({ top: offsetPosition, behavior: 'auto' });
+        }
+    </script>
+</body>
+</html>
